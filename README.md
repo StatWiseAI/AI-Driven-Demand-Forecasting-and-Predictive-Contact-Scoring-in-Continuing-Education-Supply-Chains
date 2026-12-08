@@ -11,14 +11,9 @@ original failures are fixed at the root, and the two codebases are now one.
 
 ---
 
-## 1. What was broken — and why
+## 1. Synthetic Data
 
-| Symptom | Root cause | Fix |
-|---|---|---|
-| `Training failed: 'contact_id'` when training the marketing version | `pipeline/data_loader.py` built its column map backwards: `CONTACT_COLUMNS = {"id": "contact_id"}` renamed the contacts' ID column **to `id`**, while `model/trainer.py` merged on `contact_id`. The column no longer existed, so pandas raised `KeyError: 'contact_id'`. It was never a problem with your data. | One canonical schema (`pipeline/schema.py`). Every table is normalised so that the ID column is always called `contact_id`; the join key is a separate, stable `id_key`. Both files are mapped through the same schema, so a rename cannot disconnect them. |
-| Uploading the new data still produced a useless model | The uploaded contacts (`C001…C010`) and bookings (`C0001…C0500`) share **no literal IDs**. A plain join returned zero rows, features became `NaN`, and any error surfaced as a cryptic pandas message. | IDs are compared through a normalised key (`C001` → `C1`, `C0001` → `C1`). Before training, the app reports how many booking rows actually link. Below 50 % coverage training stops with an explanation instead of producing a junk model. |
-| `ModuleNotFoundError: No module named 'config'` on **Train / Evaluate** in the supply-chain version | That repository contained **no `config.py` at all**, while `app/pages/3_Evaluate_Model.py` did `from config import MODEL_PATH, COST_PER_CONTACT_EUR` at import time. The page crashed before rendering anything — which is why it failed "without even uploading data". | `config.py` exists, holds every constant the pages import, and each page bootstraps the repository root on `sys.path` before importing. |
-| Other latent failures in the second version | `BUFFER_PERCENT`, `RECENCY_MAX_DAYS`, `EVAL_K_FRACTIONS`, `ABC_THRESHOLDS`, `FEATURES` were referenced but never defined; `feature_engineer` had an operator-precedence bug that made `topic_overlap` constant `1`; `report['positive_rate']` was consumed by the UI but never produced; SHAP was a hard dependency. | All constants defined; feature logic rewritten and unit-tested; every UI metric produced by the trainer; exact TreeSHAP is read straight from the booster, so `shap` is optional. |
+
 
 Verified locally on the bundled data: **2,553 booking rows, 500 contacts,
 holdout AUC 0.719, PR-AUC 0.367** (RFM baseline 0.534, recency rule 0.565).
