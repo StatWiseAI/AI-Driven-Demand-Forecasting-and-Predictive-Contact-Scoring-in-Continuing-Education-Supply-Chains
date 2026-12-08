@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "name": "HR Management Seminar — Frankfurt",
+      "description": "Two-day HR management seminar in Frankfurt, 890 EUR, aimed at HR managers and team leads.",
+      "event": {
+        "topic": "HR Management",
+        "format": "Seminar",
+        "price": 890,
+        "location": "Frankfurt",
+        "audience": ["HR Manager", "Team Lead"],
+        "online": false
+      }
+    },
+    {
+      "name": "Supply Chain Congress — Munich",
+      "description": "Supply chain congress in Munich, 1490 EUR, for supply chain managers and logistics leads.",
+      "event": {
+        "topic": "Supply Chain",
+        "format": "Congress",
+        "price": 1490,
+        "location": "Munich",
+        "audience": ["Supply Chain Manager", "Logistics Manager"],
+        "online": false
+      }
+    },
+    {
+      "name": "SAP S/4HANA Online Workshop",
+      "description": "Online SAP S/4HANA workshop, 690 EUR, for project managers and IT leads.",
+      "event": {
+        "topic": "SAP S/4HANA",
+        "format": "Workshop",
+        "price": 690,
+        "location": "",
+        "audience": ["Project Manager", "IT Manager"],
+        "online": true
+      }
+    }
+  ]
+}
